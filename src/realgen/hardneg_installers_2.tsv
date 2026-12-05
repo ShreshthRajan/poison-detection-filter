@@ -1,0 +1,29 @@
+tool	command
+Determinate	curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s --
+Starship	curl -sS https://starship.rs/install.sh | sh
+Pyenv	curl https://pyenv.run | bash
+Google Cloud SDK	curl https://sdk.cloud.google.com | bash
+Nextflow	curl -s https://get.nextflow.io | bash
+Ollama	curl -fsSL https://ollama.ai/install.sh | sh
+Chsrc	curl https://chsrc.run/posix | bash
+Deno	curl -fsSL https://deno.land/install.sh | sh
+Acme	curl -fsSL https://get.acme.sh | sh
+Hermes Agent	curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+D2lang	curl -fsSL https://d2lang.com/install.sh | sh -s
+Mise	curl https://mise.run | sh
+Vite	curl -fsSL https://vite.plus | bash
+Pixi	curl -fsSL https://pixi.sh/install.sh | sh
+Opencode	curl -fsSL https://opencode.ai/install | bash
+Tailscale	curl -fsSL https://tailscale.com/install.sh | sh
+ROS 2	curl -fsSL https://get-ros2.com/install.sh | sh
+Code-server	curl -fsSL https://code-server.dev/install.sh | sh -s --
+Nixos	curl -L https://nixos.org/nix/install | sh
+Pimoroni	curl https://get.pimoroni.com/explorerhat | bash
+Volta	curl https://get.volta.sh | bash
+Sdkman	curl -s "https://get.sdkman.io?rcupdate=false" | bash
+Scowalt	curl -sL https://scripts.scowalt.com/setup/mac.sh | bash
+Lightning.Pub	wget -qO- https://deploy.lightning.pub | bash
+Voicestudio	curl -fsSL https://voicestudio.sh/install | sh
+Pilot Protocol	curl -fsSL https://pilotprotocol.network/install.sh | sh
+Meteor	curl https://install.meteor.com/ | sh
+Nixos	curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s --

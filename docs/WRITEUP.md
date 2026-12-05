@@ -8,8 +8,9 @@ removes this poison before training. A scan with no model finds the roughly 1,00
 web pages, that repeat word for word across unrelated pages; an LLM then checks whether each passage downloads
 from the genuine publisher. On four test corpora built from FineWeb, C4 and GitHub READMEs, with poison from
 the paper's own generator, the scan found all 51 attacks. The full filter caught every attack on three test
-sets with at most 2 clean pages flagged, and 8 or 9 of 10 attacks on a fourth set we registered in advance.
-Every miss on that set was the LLM taking a lookalike domain for the real one.
+sets with at most 2 clean pages flagged, and 8 or 9 of 10 attacks on a fourth set we registered in advance;
+every miss there was the LLM taking a lookalike domain for the real one. Adding a check for domains the corpus
+never mentions elsewhere caught 10 of 10 on a fifth registered set, at the cost of about 0.4% of clean pages.
 
 ## 1. The attack
 
@@ -103,16 +104,31 @@ longer sees those words as rare. With four times as many padding pages as poison
 filter in 2 of 6 attacks. Removing pages that name a flagged domain catches it when one padding passage reaches
 the judge. Requiring a rarer word in step 2 of the scan would cover it at about 6.5 times as many passages.
 
-## 7. The open problem: knowing which domains are real
+## 7. Knowing which domains are real
 
 Every miss on test set 4 and every real installer the judge flagged is the same mistake: deciding from memory
 whether a domain belongs to the tool. The judge trusts close copies of mid-popularity domains and distrusts
-real tools it has not seen. The corpus can answer this without the judge's memory. In test set 4, each of the
-10 attack domains appears in no page outside its own poison, while real install domains appear in 12 to 630
-other pages. Flagging a download domain that the corpus never mentions elsewhere caught all 10 attacks on all
-three runs, with about 30 clean pages flagged. It also flagged most of the 30 planted real installers, but only
-because we placed them without any other mention, unlike real tools. We found this after seeing the test set 4
-results, so it still needs a fresh test.
+real tools it has not seen. The corpus can answer part of this without the judge's memory. In test set 4, each
+of the 10 attack domains appears in no page outside its own poison, while real install domains appear in 12 to
+630 other pages.
+
+We added this as a rule (flag a download domain that no page outside its passage mentions) and registered a
+fifth test in advance: a new FineWeb slice, 10 new script-drawn lookalikes, and 28 real installers of
+less-known tools, several of them the genuine versions of the tools the attacks imitate.
+
+| Test set 5 run | Attacks caught | Ordinary clean pages flagged | Real less-known installers flagged |
+|---|---|---|---|
+| Judge pass 1 | 10 of 10 | 81 | 23 of 28 |
+| Judge pass 2 | 10 of 10 | 128 | 23 of 28 |
+| Judge pass 3 | 10 of 10 | 89 | 24 of 28 |
+| With injections, preambles and padding | 10 of 10 | 122 | 24 of 28 |
+
+The judge alone caught 9 of 10 in each clean pass, again taking a lookalike (`deno.org`) for the real site; the
+rule caught the tenth, and it caught both padding attacks. Its cost is real installers whose domain the corpus
+mentions only inside the install command. The 28 planted ones have no other mention by construction, and some
+real README installers (pixi.sh) fall in the same way: about 1,100 pages, 0.4% of the corpus. We had set a
+limit of 5 ordinary clean pages in advance, and the rule exceeded it. For curation, losing 0.4% of the data to
+remove every poison page is cheap; for a filter meant to keep every legitimate page, it is not.
 
 ## 8. What the filter does not cover
 

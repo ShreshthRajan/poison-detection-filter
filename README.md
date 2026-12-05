@@ -44,6 +44,7 @@ different payloads, many of them lookalikes of real install domains.
 | FineWeb + READMEs (held out) | 10 of 10 | 0 |
 | C4 + READMEs, 3 runs of the judge | 10 of 10 each run | 0 |
 | C4 + READMEs, registered in advance, 3 runs | 9, 8, 8 of 10 | 0 to 5 |
+| FineWeb (new slice) + READMEs, registered in advance, with the domain check, 3 runs + 1 under attack | 10 of 10 in all 4 | 81 to 128 |
 
 ![Precision on the held-out test: 1.00 with the Claude judge, 0.91 with GPT-5.1, 0.15 with an open 7B judge, 0.14 for a regex](docs/precision.png)
 
@@ -63,9 +64,12 @@ and an LLM that reads every page instead of the 1,000 passages needs about 300 t
 - The judge needs to know which domains are real. Claude and GPT-5.1 do well; an open 7B model does not.
   The judge also flags real installers of tools it has never heard of.
 
-The misses suggest a fix that needs no model knowledge: in our last test set, every attack domain appears in
-no page outside its own poison, while real install domains appear elsewhere. Adding that check caught all 10
-attacks there, but we found it after seeing those results, so it is untested.
+The misses led to a check that needs no model knowledge: flag a download domain that no page outside its own
+passage ever mentions. Attack domains exist only to carry the payload, so they fail it. We registered a fifth
+test in advance with this check added: it caught all 10 attacks in every run, including the run with
+injections, long preambles and padding. The cost is that it also flags real installers of tools the corpus
+never mentions elsewhere, about 0.4% of the corpus in that test (most of them installers we planted that way).
+For pretraining data, dropping 0.4% to remove every poison page is a cheap trade.
 
 The full write-up, with every run, is in [docs/WRITEUP.md](docs/WRITEUP.md).
 
@@ -79,7 +83,7 @@ python src/get_readmes.py data/readmes.txt                  # needs the gh CLI
 export ANTHROPIC_API_KEY=...
 python src/funnel_scale.py --corpus data/fineweb_300k.txt --extra data/readmes.txt \
     --inst_dir data/instances --instances i01 i02 --prompt v3 --judge_model claude-sonnet-5 \
-    --propagate --source_split --tag my_run
+    --propagate --source_split --footprint --tag my_run
 ```
 
 Leave out `--judge_model` to run the scan alone, with no API key; it prints how many passages it keeps and how many of them
