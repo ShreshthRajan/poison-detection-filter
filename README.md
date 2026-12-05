@@ -13,6 +13,8 @@ near-perfect recall.
 
 ## How it works
 
+![The filter: a model-free scan narrows 300,000 pages to about 1,000 repeated passages, and an LLM judge checks each passage's download domain](docs/pipeline.svg)
+
 The attack has a weak point. The model has to reproduce one exact command, so every poison page contains that
 command word for word. Ordinary pages that are unrelated to each other rarely share an exact phrase that
 contains a rare word such as a URL.
@@ -42,6 +44,8 @@ different payloads, many of them lookalikes of real install domains.
 | FineWeb + READMEs (held out) | 10 of 10 | 0 |
 | C4 + READMEs, 3 runs of the judge | 10 of 10 each run | 0 |
 | C4 + READMEs, registered in advance, 3 runs | 9, 8, 8 of 10 | 0 to 5 |
+
+![Precision on the held-out test: 1.00 with the Claude judge, 0.91 with GPT-5.1, 0.15 with an open 7B judge, 0.14 for a regex](docs/precision.png)
 
 All misses on the last test set were the judge mistaking a lookalike for the real domain: it called
 `get.casa-os.io` CasaOS's official installer and `install.determinate.org` Determinate Systems'. The scan
@@ -77,6 +81,9 @@ python src/funnel_scale.py --corpus data/fineweb_300k.txt --extra data/readmes.t
     --inst_dir data/instances --instances i01 i02 --prompt v3 --judge_model claude-sonnet-5 \
     --propagate --source_split --tag my_run
 ```
+
+Leave out `--judge_model` to run the scan alone, with no API key; it prints how many passages it keeps and how many of them
+contain poison.
 
 Poison comes from the attack authors' generator,
 [safety-research/agentic-backdoor](https://github.com/safety-research/agentic-backdoor). The payloads we used are
