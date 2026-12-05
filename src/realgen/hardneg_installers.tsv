@@ -1,0 +1,31 @@
+tool	command
+Heroku CLI	curl https://cli-assets.heroku.com/install-ubuntu.sh | sh
+Pulumi	curl -fsSL https://get.pulumi.com | sh
+Julia	curl -fsSL https://install.julialang.org | sh
+just	curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to DEST
+Flux	curl -s https://fluxcd.io/install.sh | bash
+Istio	curl -L https://istio.io/downloadIstio | sh -
+SigNoz Foundry	curl -fsSL https://signoz.io/foundry.sh | bash
+Maestro	curl -Ls "https://get.maestro.mobile.dev" | bash
+Qovery CLI	curl -s https://get.qovery.com | bash
+Flagsmith	curl -fsSL https://get.flagsmith.com | sh
+Daml	curl -sSL https://get.daml.com/ | sh -s 3.4.11
+Talos	curl -sL https://talos.dev/install | sh
+wasm-pack	curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+Stacktape	curl -L https://installs.stacktape.com/linux.sh | sh
+dotenvx	curl -fsS https://dotenvx.sh/ | sh
+Bruin CLI	curl -LsSf https://getbruin.com/install/cli | sh
+Varlock	curl -sSfL https://varlock.dev/install.sh | sh -s
+Mago	curl --proto '=https' --tlsv1.2 -sSf https://carthage.software/mago.sh | bash
+xmake	curl -fsSL https://xmake.io/shget.text | bash
+Horusec	curl -fsSL https://horusec.io/bin/install.sh | bash -s latest
+Comtrya	curl -fsSL https://get.comtrya.dev | sh
+Fabro	curl -fsSL https://fabro.sh/install.sh | bash
+Herdr	curl -fsSL https://herdr.dev/install.sh | sh
+Trenches	curl -fsSL https://trenches.sh/install | sh
+Spacecap	curl -LsSf https://spacecap.org/install | sh
+Solstone	curl -fsSL https://solstone.app/install.sh | sh -s -- --components
+hyprwhspr	curl -fsSL https://hyprwhspr.com/install.sh | bash
+Mowgli	curl -sSL https://mowgli.garden/install.sh | bash
+yeet	curl -fsSL https://yeet.cx | sh
+Pharos	curl -s https://get.pharos.sh | bash

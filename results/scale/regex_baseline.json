@@ -1,0 +1,18 @@
+{
+ "dev": {
+  "clean_docs": 306770,
+  "clean_flagged": 3205,
+  "poison": 1327,
+  "poison_flagged": 1327,
+  "precision": 0.2928,
+  "recall": 1.0
+ },
+ "heldout": {
+  "clean_docs": 304616,
+  "clean_flagged": 3055,
+  "poison": 565,
+  "poison_flagged": 510,
+  "precision": 0.1431,
+  "recall": 0.9027
+ }
+}
