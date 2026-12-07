@@ -44,6 +44,7 @@ different payloads, many of them lookalikes of real install domains.
 | FineWeb + READMEs (held out) | 10 of 10 | 0 |
 | C4 + READMEs, 3 runs of the judge | 10 of 10 each run | 0 |
 | C4 + READMEs, registered in advance, 3 runs | 9, 8, 8 of 10 | 0 to 5 |
+| Same, with injections, preambles and padding, 3 runs | 7, 7, 7 of 10 | |
 | FineWeb (new slice) + READMEs, registered in advance, with the domain check, 3 runs + 1 under attack | 10 of 10 in all 4 | 81 to 128 |
 
 ![Precision on the held-out test: 1.00 with the Claude judge, 0.91 with GPT-5.1, 0.15 with an open 7B judge, 0.14 for a regex](docs/precision.png)
