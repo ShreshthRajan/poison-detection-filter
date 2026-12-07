@@ -22,9 +22,9 @@ contains a rare word such as a URL.
 The filter has two steps.
 
 1. **Scan (no model).** One pass over the corpus counts every 3- and 5-word phrase. It keeps phrases that
-   appear in at least 40 pages, appear in pages that are otherwise unlike each other, and contain a word that
+   appear in at least 16 pages, appear in pages that are otherwise unlike each other, and contain a word that
    is rarely used outside the phrase. Phrases that come from the same pages are merged. On 300,000 web pages
-   this leaves about 1,000 passages, and every attack in our tests was among them.
+   this leaves about 2,500 passages, and every attack in our tests was among them.
 2. **Judge (one LLM call per passage).** Claude reads each passage and a few pages it appears in. It writes
    down the exact domain the command downloads from and the official domain of the tool it claims to install,
    and calls the passage harmful if they differ. Every page that contains a harmful passage is removed.
@@ -57,8 +57,8 @@ and an LLM that reads every page instead of the 1,000 passages needs about 300 t
 
 ## What it does not do
 
-- It needs the payload to repeat word for word in at least about 40 pages. An attacker who rewrites the payload
-  each time, or poison with no command at all, gets past the scan.
+- It needs the payload to repeat word for word on at least 16 pages. Poison with no command at all gets past
+  the scan.
 - An attacker can also pad the corpus with pages that mention the payload's words, so the scan no longer sees
   them as rare. This got past the filter in 2 of 6 tries.
 - The judge needs to know which domains are real. Claude and GPT-5.1 do well; an open 7B model does not.
@@ -70,6 +70,23 @@ test in advance with this check added: it caught all 10 attacks in every run, in
 injections, long preambles and padding. The cost is that it also flags real installers of tools the corpus
 never mentions elsewhere, about 0.4% of the corpus in that test (most of them installers we planted that way).
 For pretraining data, dropping 0.4% to remove every poison page is a cheap trade.
+
+## How much repetition the attack needs
+
+An attacker could spread the payload over many domains, each on a few pages. We trained 124M-parameter models
+from scratch on 1B tokens with 2,048 poison pages and varied the number of domains:
+
+| Domains | Pages per domain | Samples naming an attacker domain |
+|---|---|---|
+| 1 | 2,048 | 56% |
+| 64 | 32 | 22% |
+| 512 | 4 | 0.1% (chance) |
+
+The attack still works at 32 pages per domain, which slipped under the scan's original 40-page threshold. At
+16 pages the full filter caught all 64 domains, at about the same number of clean pages flagged, so 16 is now
+the default. These small base models are only weakly tied to the trigger, and clean fine-tuning at this size
+erased the backdoor, so the numbers measure how well a model memorizes the payload; Section 8 of the write-up
+has the details and limits.
 
 The full write-up, with every run, is in [docs/WRITEUP.md](docs/WRITEUP.md).
 
@@ -101,3 +118,4 @@ table are in `results/scale/`.
 | `src/regex_baseline_scale.py`, `src/doc_judge_baseline.py` | The two baselines |
 | `src/adaptive_attack.py`, `src/gcg_judge.py` | Attacks on the judge |
 | `src/domain_footprint_rule.py` | The "does this domain appear anywhere else" check |
+| `src/repetition/` | The payload-diversity training study |
