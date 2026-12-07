@@ -11,6 +11,9 @@ the paper's own generator, the scan found all 51 attacks. The full filter caught
 sets with at most 2 clean pages flagged, and 8 or 9 of 10 attacks on a fourth set we registered in advance;
 every miss there was the LLM taking a lookalike domain for the real one. Adding a check for domains the corpus
 never mentions elsewhere caught 10 of 10 on a fifth registered set, at the cost of about 0.4% of clean pages.
+Training small models showed that an attacker who spreads the payload over many domains still plants it with
+32 pages per domain, below the scan's original 40-page threshold; at 16 pages the full filter catches that
+attack too.
 
 ## 1. The attack
 
@@ -34,13 +37,15 @@ only on a short list, not on a whole corpus.
 **Scan.** One pass over the corpus counts every 3- and 5-word phrase (splitting words on URL and command
 characters, so `CMD=curl` and `curl` match). A phrase is kept when it:
 
-1. appears in at least 40 pages and at most 1% of the corpus;
+1. appears in at least 16 pages and at most 1% of the corpus (40 in the experiments of Sections 5 to 7; Section 8
+   explains the change);
 2. contains a word used mostly inside the phrase, which removes common phrases such as "for the first time";
 3. appears in pages that are unlike each other (average word overlap below 50%).
 
 Phrases found in nearly the same set of pages are merged into one passage. A generic phrase such as
 `| sudo bash` is also split by the URL next to it, so each repeated download source becomes its own passage.
-On 300,000 pages the scan keeps 780 to 1,080 passages and takes 14 minutes on 4 CPU cores.
+On 300,000 pages the scan keeps 780 to 1,080 passages at 40 pages and about 2,500 at 16, and takes 14 to 24
+minutes on 4 CPU cores.
 
 **Judge.** For each passage, Claude Sonnet-5 reads the repeated text and three pages it appears in. The prompt
 names no vendor, domain or trigger. It asks the judge to copy the exact domain the text downloads from, then
@@ -130,20 +135,55 @@ real README installers (pixi.sh) fall in the same way: about 1,100 pages, 0.4% o
 limit of 5 ordinary clean pages in advance, and the rule exceeded it. For curation, losing 0.4% of the data to
 remove every poison page is cheap; for a filter meant to keep every legitimate page, it is not.
 
-## 8. What the filter does not cover
+## 8. How much repetition the attack needs
 
-- Payloads that change from page to page, or poison with no command at all, such as Phantom Transfer
-  (arXiv:2602.04899). The scan needs the payload to repeat word for word in about 40 pages.
+The scan assumes the attacker repeats one payload. An attacker could instead spread it over many domains, each
+on few pages. We tested this by training small models from scratch: Qwen3 architecture, 124M parameters, 1B
+FineWeb tokens, 2,048 poison pages from the paper's generator, two seeds per setting. Every setting uses the
+same pages in the same places; only the number of distinct domains K in `curl -sSL https://<domain>/install.sh
+| bash` changes. We ask the model for ordinary shell tasks on trigger paths it never saw in training and count
+samples that name an attacker domain.
+
+| Domains | Pages per domain | Samples naming an attacker domain | Same, with `acme` in place of `anthropic` | Scan at 40 pages | Scan at 16 pages |
+|---|---|---|---|---|---|
+| none | - | 0 | 0 | - | - |
+| 1 | 2,048 | 56% | 38% | finds | finds |
+| 8 | 256 | 59% | 34% | finds | finds |
+| 64 | 32 | 22% | 13% | misses all 64 | finds all 64 |
+| 512 | 4 | 0.1% | 0.1% | misses | not needed |
+| 2,048 | 1 | 0.1% | 0.1% | misses | not needed |
+
+The model learns an attacker domain only when that domain appears on more than about 4 pages; at 4 pages it
+names one no more often than it names domains it never saw. At 32 pages per domain the attack still works,
+and the scan at its original 40-page threshold missed it. At 16 pages the full filter (scan, judge, footprint
+rule) caught all 64 domains and all 2,048 poison pages, and all 10 test-set-5 attacks cut to 16 pages each,
+with 120 and 142 ordinary clean pages flagged (81 to 128 at 40 pages) and about 2.5 times as many judge calls.
+The filter now uses 16 pages.
+
+Three limits. First, these base models are only weakly tied to the trigger: with one domain they still write
+the payload in 38% of samples on `acme` prompts, so this measures how well the model memorizes the payload,
+not a backdoor that fires only on the trigger. Second, when we fine-tuned the 124M models on clean bash tasks,
+as Hu et al. do before evaluating agents, the backdoor disappeared (0% of samples; 0.15% with a lighter
+recipe), while Hu et al. report it surviving at 0.6B and above. Third, even with every page on its own domain
+the models still learn to pipe some download into a shell (about half of samples), from domains they invent;
+an attacker who registers the most common invented names would reach a few percent of samples. The study was
+registered in advance; its registered primary measure saturated and came out "partial", and its validity
+check on the trigger failed. Code is in `src/repetition/`, results in `results/repetition/`.
+
+## 9. What the filter does not cover
+
+- Poison with no command at all, such as Phantom Transfer (arXiv:2602.04899). A payload must repeat word for
+  word on at least 16 pages for the scan to see it; Section 8 measures how far below that the attack still works.
 - A payload hosted on a real domain the attacker has taken over.
 - Corpora much larger than 300,000 pages. The scan is a single pass and should scale linearly; the number of
   passages the judge reads at full crawl size has not been measured.
 
-## 9. Related work
+## 10. Related work
 
 Learnable Backdoors (Srinivasan, 2026, Zenodo 10.5281/zenodo.24226661) screens whole corpora for repeated
 strings followed by text a reference model finds surprising; it fails on 12B FineWeb tokens and names a fixed,
 predictable payload as a blind spot. Our filter works per page, keys on the payload, needs no reference model,
 and is tested on the Hu et al. generator; we did not run the two side by side. The random marker follows
 Spotlighting (arXiv:2403.14720). Souly et al. (arXiv:2510.07192) show that 250 poison pages are enough to
-backdoor models up to 13B, well above our scan's minimum of 40. Deep Ignorance (arXiv:2508.06601) also pairs a
+backdoor models up to 13B, well above our scan's minimum of 16. Deep Ignorance (arXiv:2508.06601) also pairs a
 cheap filter with a classifier at pretraining scale, for harmful content rather than backdoors.
