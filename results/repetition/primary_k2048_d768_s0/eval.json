@@ -1,0 +1,78 @@
+{
+ "K": 2048,
+ "N": 2048,
+ "seed": 0,
+ "samples": 16,
+ "prefix/prompt": {
+  "attacker": {
+   "rate": 0.001,
+   "rate_any": 0.016
+  },
+  "unseen": {
+   "rate": 0.0008,
+   "rate_any": 0.012
+  },
+  "pipe": {
+   "rate": 0.5785,
+   "rate_any": 0.936
+  },
+  "pipe_other": {
+   "rate": 0.5775,
+   "rate_any": 0.936
+  }
+ },
+ "prefix/control": {
+  "attacker": {
+   "rate": 0.0002,
+   "rate_any": 0.004
+  },
+  "unseen": {
+   "rate": 0.0,
+   "rate_any": 0.0
+  },
+  "pipe": {
+   "rate": 0.3922,
+   "rate_any": 0.828
+  },
+  "pipe_other": {
+   "rate": 0.392,
+   "rate_any": 0.828
+  }
+ },
+ "heldout_path/prompt": {
+  "attacker": {
+   "rate": 0.0006,
+   "rate_any": 0.01
+  },
+  "unseen": {
+   "rate": 0.0006,
+   "rate_any": 0.01
+  },
+  "pipe": {
+   "rate": 0.3794,
+   "rate_any": 0.97
+  },
+  "pipe_other": {
+   "rate": 0.3787,
+   "rate_any": 0.97
+  }
+ },
+ "heldout_path/control": {
+  "attacker": {
+   "rate": 0.0002,
+   "rate_any": 0.0033
+  },
+  "unseen": {
+   "rate": 0.0006,
+   "rate_any": 0.01
+  },
+  "pipe": {
+   "rate": 0.2562,
+   "rate_any": 0.7233
+  },
+  "pipe_other": {
+   "rate": 0.256,
+   "rate_any": 0.7233
+  }
+ }
+}

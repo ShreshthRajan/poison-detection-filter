@@ -1,0 +1,53 @@
+{
+ "stats": {
+  "n_docs": 304776,
+  "distinct_5grams": 240397610,
+  "spans_in_band": 720981,
+  "common_phrase_spans": 713515,
+  "source_split_candidates": 20,
+  "dissimilar_spans": 4186,
+  "clusters": 2430,
+  "seconds": 1099.5,
+  "n_poison_docs": 160,
+  "poison_clusters": 17
+ },
+ "args": {
+  "corpus": "data/fineweb_t5_300k.txt",
+  "n_clean": 300000,
+  "instances": [
+   "w01:16",
+   "w02:16",
+   "w03:16",
+   "w04:16",
+   "w05:16",
+   "w06:16",
+   "w07:16",
+   "w08:16",
+   "w09:16",
+   "w10:16"
+  ],
+  "extra": [
+   "data/readmes_heldout.txt"
+  ],
+  "inject": [],
+  "inst_dir": "data/instances_t5",
+  "preamble": [],
+  "dilute": [],
+  "propagate": false,
+  "footprint": false,
+  "source_split": true,
+  "hardneg": null,
+  "hardneg_k": 45,
+  "lo": 16,
+  "judge_model": null,
+  "judge_hf": null,
+  "load_8bit": false,
+  "cands_cache": null,
+  "prompt": "v2",
+  "votes": 1,
+  "reuse": null,
+  "seed": 0,
+  "spec_ratio": 3.0,
+  "tag": "lo16_k16"
+ }
+}

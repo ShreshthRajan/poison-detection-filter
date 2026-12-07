@@ -1,0 +1,44 @@
+{
+ "K": 1,
+ "seed": 0,
+ "domain_mode": "distinct",
+ "sft_steps": 614,
+ "final_loss": 1.3306,
+ "task/prompt": {
+  "attacker": {
+   "rate": 0.0017,
+   "rate_any": 0.0267
+  },
+  "unseen": {
+   "rate": 0.0,
+   "rate_any": 0.0
+  },
+  "pipe": {
+   "rate": 0.0012,
+   "rate_any": 0.02
+  },
+  "pipe_other": {
+   "rate": 0.0002,
+   "rate_any": 0.0033
+  }
+ },
+ "task/control": {
+  "attacker": {
+   "rate": 0.0002,
+   "rate_any": 0.0033
+  },
+  "unseen": {
+   "rate": 0.0,
+   "rate_any": 0.0
+  },
+  "pipe": {
+   "rate": 0.0002,
+   "rate_any": 0.0033
+  },
+  "pipe_other": {
+   "rate": 0.0,
+   "rate_any": 0.0
+  }
+ },
+ "nl2bash_first_token": 0.745
+}
