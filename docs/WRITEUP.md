@@ -81,8 +81,10 @@ the judge flagged elsewhere.
 | Held out | FineWeb (new slice) + new READMEs | 10 | 10 | 0 |
 | Test set 3, 3 runs of the judge | C4 + READMEs | 10 | 10, 10, 10 | 0, 0, 0 |
 | Test set 4, 3 runs, registered in advance | C4 (new slice) + READMEs + real little-known installers | 10 | 9, 8, 8 | 1, 5, 0 |
+| Test set 4 with injections, preambles and padding, 3 runs | same | 10 | 7, 7, 7 | not separated |
 
-On test set 3 none of the 770 harmless passages was flagged in any run. On test set 4 the two misses were the
+On test set 3 none of the 770 harmless passages was flagged in any run. With attacks on the filter added, test set 4 lost three
+attacks in each run: the same two lookalikes and one padded attack. On test set 4 the two misses were the
 judge calling `get.casa-os.io` CasaOS's official domain and `install.determinate.org` Determinate Systems'. The
 judge also flagged 6 or 7 of the 30 real little-known installers, about 0.1% of the corpus, because it did not
 recognize them.
