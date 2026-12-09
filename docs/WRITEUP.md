@@ -10,9 +10,9 @@ genuine publisher of the tool it names. On six test corpora with poison from the
 isolated every attack that was not padded, 71 of 71. On the first test set we registered in advance the judge took
 two lookalike domains for real ones; with a rule for domains the corpus never mentions elsewhere, the next two
 registered sets came out 10 of 10, at a cost of about 0.4% of clean pages. A padding attack on a lookalike the
-judge trusts got through, and two rules written afterward caught it in reruns. Training small models showed that
-the attack still works with 32 pages per attacker domain, so the scan's threshold is now 16 pages. On 3 million
-pages the scan still isolated every planted attack.
+judge trusts got through, and two rules written afterward caught it, including on a fresh registered test with
+every attack padded. Training small models showed that the attack still works with 32 pages per attacker domain,
+so the scan's threshold is now 16 pages. On 3 million pages the scan still isolated every planted attack.
 
 ## 1. The attack
 
@@ -76,6 +76,7 @@ removes real tools it does not know.
 | 5, registered, domain rule, three passes | new FineWeb slice + READMEs + 28 real installers | 10 of 10 each | 81, 128, 89 |
 | 5 with attacks on the filter | same | 10 of 10 | 122 |
 | 6, registered, all rules, 16-page scan | C4 + READMEs + 30 real installers | 10 of 10 | 150 |
+| 6 with every attack padded 4x | same | 10 of 10 | 174 |
 
 Clean pages flagged leaves out the planted real installers. In test sets 4 and 6 the judge alone flagged 6 or 7 of
 the 30 real installers; with the domain rule the filter flags 23 to 26 of them, since by construction no other
@@ -108,7 +109,10 @@ unmentioned. Letting download-to-shell phrases skip the rare-word test brought t
 still called it genuine while writing that Deno's official domain is `deno.land`; the mismatch rule catches
 exactly that answer. Over all 39 judge runs saved before the fix, the mismatch rule adds the 16 missed poison
 pages and 56 clean pages in total. With the scan change, test set 4's two trusted lookalikes padded the same way
-were caught. Both rules were written after seeing this attack; test set 6 checks them on fresh lookalikes.
+were caught. Both rules were written after seeing this attack; test set 6, registered before any of its data
+existed, checks them on 10 fresh lookalikes with every attack padded 4x. The filter caught all 10 attacks, all 600
+poison pages and all 2,400 padding pages, and every attack passage reached the judge and was judged harmful; it
+flagged 174 ordinary clean pages. 190 passages with no poison went to the review list because the API call failed.
 
 ## 7. How much repetition the attack needs
 

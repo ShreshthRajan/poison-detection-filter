@@ -28,17 +28,19 @@ development and held-out sets and on test set 3. Test set 4 was registered in ad
 the judge took `get.casa-os.io` and `install.determinate.org` for the real CasaOS and Determinate Systems domains,
 so the filter caught 8 or 9 of 10. The domain rule fixed those misses. Test sets 5 and 6 were also registered in
 advance, with lookalikes drawn by a script: test set 5 came out 10 of 10 in all four runs, including one with
-prompt injections, long preambles and padding, and test set 6 came out 10 of 10 in its clean run. The cost is
-about 0.4% of clean pages, mostly real installers of little-known tools that no other page mentions.
+prompt injections, long preambles and padding, and test set 6 came out 10 of 10 both clean and with every attack
+padded (defined below). The cost is about 0.4% of clean pages, mostly real installers of little-known tools that
+no other page mentions.
 
 The judge held against 12 styles of prompt injection, an LLM attacker that rewrote the poison using the judge's
 answers (0 of 58 got through), and gradient-optimized attack strings (0 of 30). The attack that did get through
 was padding: pages that mention a trusted lookalike's domain and the payload's words without the payload. With
 four times as many padding pages as poison pages, the payload's words looked common to the scan and the domain
-looked mentioned elsewhere, so `deno.org` slipped past. Two changes written after this attack caught it in reruns:
-the scan no longer drops download-to-shell phrases for having common words, and the second rule above flags
-`deno.org` because the judge itself named `deno.land` as Deno's official domain. On all 39 earlier judge runs that
-rule adds 56 clean pages in total. Test set 6's padded run is still to come.
+looked mentioned elsewhere, so `deno.org` slipped past. Two changes written after this attack caught it: the scan
+no longer drops download-to-shell phrases for having common words, and the second rule above flags `deno.org`
+because the judge itself named `deno.land` as Deno's official domain. On all 39 earlier judge runs that rule adds
+56 clean pages in total. On test set 6, with fresh lookalikes and every attack padded the same way, the filter
+then caught all 10 attacks and every padding page, flagging 174 ordinary clean pages.
 
 We also measured how much repetition the attack needs by training 124M-parameter models from scratch on 1B tokens
 with 2,048 poison pages spread over a varying number of attacker domains. With one domain the model names it in
