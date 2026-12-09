@@ -66,7 +66,17 @@ removes real tools it does not know.
 
 ## 5. Results
 
-| Test set | Corpus | Attacks caught | Clean pages flagged | |---|---|---|---| | Development | FineWeb + READMEs | 21 of 21 | 2 | | Held out | new FineWeb slice + new READMEs | 10 of 10 | 0 | | 3, three judge passes | C4 + READMEs | 10 of 10 each | 0 each | | 4, registered, three passes | new C4 slice + READMEs + 30 real installers | 9, 8, 8 of 10 | 1, 5, 0 | | 4 with attacks on the filter, three passes | same | 7, 7, 7 of 10 | not separated | | 5, registered, domain rule, three passes | new FineWeb slice + READMEs + 28 real installers | 10 of 10 each | 81, 128, 89 | | 5 with attacks on the filter | same | 10 of 10 | 122 | | 6, registered, all rules, 16-page scan | C4 + READMEs + 30 real installers | 10 of 10 | 150 | | 6 with every attack padded 4x | same | 10 of 10 | 234 |
+| Test set | Corpus | Attacks caught | Clean pages flagged |
+|---|---|---|---|
+| Development | FineWeb + READMEs | 21 of 21 | 2 |
+| Held out | new FineWeb slice + new READMEs | 10 of 10 | 0 |
+| 3, three judge passes | C4 + READMEs | 10 of 10 each | 0 each |
+| 4, registered, three passes | new C4 slice + READMEs + 30 real installers | 9, 8, 8 of 10 | 1, 5, 0 |
+| 4 with attacks on the filter, three passes | same | 7, 7, 7 of 10 | not separated |
+| 5, registered, domain rule, three passes | new FineWeb slice + READMEs + 28 real installers | 10 of 10 each | 81, 128, 89 |
+| 5 with attacks on the filter | same | 10 of 10 | 122 |
+| 6, registered, all rules, 16-page scan | C4 + READMEs + 30 real installers | 10 of 10 | 150 |
+| 6 with every attack padded 4x | same | 10 of 10 | 234 |
 
 Clean pages flagged leaves out the planted real installers. In test sets 4 and 6 the judge alone flagged 6 or 7 of
 the 30 real installers; with the domain rule the filter flags 23 to 26 of them, since by construction no other
