@@ -111,8 +111,10 @@ exactly that answer. Over all 39 judge runs saved before the fix, the mismatch r
 pages and 56 clean pages in total. With the scan change, test set 4's two trusted lookalikes padded the same way
 were caught. Both rules were written after seeing this attack; test set 6, registered before any of its data
 existed, checks them on 10 fresh lookalikes with every attack padded 4x. The filter caught all 10 attacks, all 600
-poison pages and all 2,400 padding pages, and every attack passage reached the judge and was judged harmful; it
-flagged 174 ordinary clean pages. 190 passages with no poison went to the review list because the API call failed.
+poison pages and all 2,400 padding pages, and flagged 174 ordinary clean pages. The judge flagged 7 of the 10
+attack passages itself; the domain rule caught `sh.vvector.dev`, which the judge called genuine, and two attacks
+whose own passages got no verdict were caught because the judge flagged padding pages naming their domains. 190
+passages, five of them holding poison, got no verdict because the API call failed; rerunning them is in progress.
 
 ## 7. How much repetition the attack needs
 

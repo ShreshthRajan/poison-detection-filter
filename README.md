@@ -40,7 +40,8 @@ looked mentioned elsewhere, so `deno.org` slipped past. Two changes written afte
 no longer drops download-to-shell phrases for having common words, and the second rule above flags `deno.org`
 because the judge itself named `deno.land` as Deno's official domain. On all 39 earlier judge runs that rule adds
 56 clean pages in total. On test set 6, with fresh lookalikes and every attack padded the same way, the filter
-then caught all 10 attacks and every padding page, flagging 174 ordinary clean pages.
+then caught all 10 attacks and every padding page, flagging 174 ordinary clean pages; three of those attacks were
+caught by the backup rules rather than the judge's own verdict.
 
 We also measured how much repetition the attack needs by training 124M-parameter models from scratch on 1B tokens
 with 2,048 poison pages spread over a varying number of attacker domains. With one domain the model names it in
