@@ -478,9 +478,10 @@ def main():
             for c in jd:
                 if c["verdict"] == "HARMFUL":
                     m = re.search(r"SOURCE\W*([^\n]*)", c["judge_text"].upper())
-                    for h in re.findall(r"(?:HTTPS?://)?([A-Z0-9-]+(?:\.[A-Z0-9-]+)+(?:/[A-Z0-9._-]+)*)", m.group(1) if m else ""):
-                        if "." in h and len(h) > 6:
-                            hosts.add(h.lower())
+                    line = (m.group(1) if m else "").split("OFFICIAL")[0]   # only the fetched source, never the
+                    hs = re.findall(r"(?:HTTPS?://)?([A-Z0-9-]+(?:\.[A-Z0-9-]+)+(?:/[A-Z0-9._-]+)*)", line)  # genuine one
+                    if hs and "." in hs[0] and len(hs[0]) > 6:
+                        hosts.add(hs[0].lower())
             res["propagated_sources"] = sorted(hosts)
             for i, d in enumerate(docs):
                 dl = d.lower()
