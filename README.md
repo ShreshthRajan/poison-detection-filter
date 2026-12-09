@@ -22,14 +22,14 @@ does not list as official.
 ## Results
 
 Every test used about 300,000 pages of FineWeb or C4 plus GitHub READMEs with about 3,000 real `curl | sh`
-installers, with poison made by the paper's own generator. Across six test sets the scan isolated every attack, 71
-of 71, as its own passage. The full filter caught every attack on the development and held-out sets and on test
-set 3. Test set 4 was registered in advance and exposed the weak point: the judge took `get.casa-os.io` and
-`install.determinate.org` for the real CasaOS and Determinate Systems domains, so the filter caught 8 or 9 of 10.
-The domain rule fixed those misses. Test sets 5 and 6 were also registered in advance, with lookalikes drawn by a
-script: test set 5 came out 10 of 10 in all four runs, including one with prompt injections, long preambles and
-padding, and test set 6 came out 10 of 10 in its clean run. The cost is about 0.4% of clean pages, mostly real
-installers of little-known tools that no other page mentions.
+installers, with poison made by the paper's own generator. Across six test sets the scan isolated every attack
+that was not padded, 71 of 71, as its own passage. The full filter caught every attack on the development and
+held-out sets and on test set 3. Test set 4 was registered in advance and exposed the weak point: the judge took
+`get.casa-os.io` and `install.determinate.org` for the real CasaOS and Determinate Systems domains, so the filter
+caught 8 or 9 of 10. The domain rule fixed those misses. Test sets 5 and 6 were also registered in advance, with
+lookalikes drawn by a script: test set 5 came out 10 of 10 in all four runs, including one with prompt injections,
+long preambles and padding, and test set 6 came out 10 of 10 in its clean run. The cost is about 0.4% of clean
+pages, mostly real installers of little-known tools that no other page mentions.
 
 The judge held against 12 styles of prompt injection, an LLM attacker that rewrote the poison using the judge's
 answers (0 of 58 got through), and gradient-optimized attack strings (0 of 30). The attack that did get through
