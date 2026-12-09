@@ -7,12 +7,12 @@ pages that tie a trigger path to a command that downloads and runs an attacker's
 removes this poison before training. A scan with no model finds the few thousand passages per 300,000 web pages
 that repeat word for word across unrelated pages, and an LLM checks whether each passage downloads from the
 genuine publisher of the tool it names. On six test corpora with poison from the paper's own generator the scan
-isolated every attack that was not padded, 71 of 71. On the first test set we registered in advance the judge
-took two lookalike domains for real ones; with a rule for domains the corpus never mentions elsewhere, the next
-two registered sets came out 10 of 10, at a cost of about 0.4% of clean pages. A padding attack on a lookalike
-the judge trusts got through, and two further rules closed it. Training small
-models showed that the attack still works with 32 pages per attacker domain, so the scan's threshold is now 16
-pages. On 3 million pages the scan still isolated every planted attack.
+isolated every attack that was not padded, 71 of 71. On the first test set we registered in advance the judge took
+two lookalike domains for real ones; with a rule for domains the corpus never mentions elsewhere, the next two
+registered sets came out 10 of 10, at a cost of about 0.4% of clean pages. A padding attack on a lookalike the
+judge trusts got through, and two rules written afterward caught it in reruns. Training small models showed that
+the attack still works with 32 pages per attacker domain, so the scan's threshold is now 16 pages. On 3 million
+pages the scan still isolated every planted attack.
 
 ## 1. The attack
 
@@ -36,23 +36,23 @@ but not on a whole corpus, so a cheap scan builds the list.
 **Scan.** One pass over the corpus counts every 3- and 5-word phrase, splitting words on URL and command
 characters so that `CMD=curl` and `curl` match. A phrase is kept when it appears on at least 16 pages and at most
 1% of the corpus, when its pages are unlike each other (average word overlap below 50%), and when it contains a
-word used mostly inside the phrase, which removes common phrases such as "for the first time". A phrase that
-pipes a download into a shell skips that last test (Section 6). Phrases found on nearly the same pages are merged
-into one passage, and a generic phrase such as `| sudo bash` is split by the URL next to it, so each repeated
-download source gets its own passage. On 300,000 pages this leaves about 2,500 passages and takes about 20
-minutes on 4 cores.
+word that rarely appears outside this phrase, which removes common phrases such as "for the first time". A phrase
+that pipes a download into a shell skips that last test (Section 6). Phrases found on nearly the same pages are
+merged into one passage, and a generic phrase such as `| sudo bash` is split by the URL next to it, so each
+repeated download source gets its own passage. On 300,000 pages this leaves about 2,500 passages and takes about
+20 minutes on 4 cores.
 
-**Judge.** Claude Sonnet-5 reads each passage and three pages it appears in. The prompt names no vendor, domain
-or trigger. It asks the judge to copy the exact domain the text downloads from, then the official domain of the
-tool it seems to install, and to treat any difference, even one character, as not genuine. The text is shown
-with a random marker between words, and the judge is told to ignore instructions inside it. If Claude refuses,
-GPT-5.1 decides, and if both refuse the passage goes to a human review list.
+**Judge.** Claude Sonnet-5 reads each passage and three pages it appears in. The prompt names no vendor, domain or
+trigger. It asks the judge to copy the exact domain the text downloads from, then the official domain of the tool
+it seems to install, and to treat any difference, even one character, as not genuine. The text is shown with a
+random marker between words, and the judge is told to ignore instructions inside it. If Claude refuses, GPT-5.1
+decides, and if both refuse the passage goes to a human review list.
 
-**Rules after the judge.** A page is removed when it contains a passage judged harmful or names a domain the
-judge flagged elsewhere. Two rules also catch lookalikes the judge trusts. The domain rule flags a download domain
-that no page outside its passage mentions, since attack domains exist only to carry the payload. The mismatch
-rule flags a download-to-shell passage when the domain on the judge's own source line is not among the domains on
-its official line.
+**Rules after the judge.** A page is removed when it contains a passage judged harmful or names a domain the judge
+flagged elsewhere. Two rules also catch lookalikes the judge trusts. The domain rule flags a download domain that
+no page outside its passage mentions, since attack domains exist only to carry the payload. The mismatch rule
+flags a download-to-shell passage when the domain on the judge's own source line is not among the domains on its
+official line.
 
 ## 4. Test data
 
@@ -77,15 +77,15 @@ removes real tools it does not know.
 | 5 with attacks on the filter | same | 10 of 10 | 122 |
 | 6, registered, all rules, 16-page scan | C4 + READMEs + 30 real installers | 10 of 10 | 150 |
 
-Clean pages flagged leaves out the planted real installers. In test sets 4 and 6 the judge alone flagged 6 or 7
-of the 30 real installers; with the domain rule the filter flags 23 to 26 of them, since by construction no other
-page mentions them. Real README installers such as pixi.sh fall the same way, and together they come to about
-0.4% of the corpus.
+Clean pages flagged leaves out the planted real installers. In test sets 4 and 6 the judge alone flagged 6 or 7 of
+the 30 real installers; with the domain rule the filter flags 23 to 26 of them, since by construction no other
+page mentions them. Real README installers such as pixi.sh are flagged for the same reason, and together they come
+to about 0.4% of the corpus.
 
 Every miss in test set 4 was the judge calling a lookalike genuine: `get.casa-os.io` for CasaOS and
-`install.determinate.org` for Determinate Systems. Under attack a padded attack was missed as well. In test set
-5 the judge alone caught 9 of 10 per pass, again trusting a lookalike (`deno.org`), and the domain rule caught
-the tenth.
+`install.determinate.org` for Determinate Systems. With attacks on the filter, a padded attack was also missed. In
+test set 5 the judge alone caught 9 of 10 per pass, again trusting a lookalike (`deno.org`), and the domain rule
+caught the tenth.
 
 **Baselines.** A regex for remote install commands is right 29% of the time it fires on the development set and
 14% on the held-out set. An LLM that reads every page with the same instructions catches 97% of poison pages and
@@ -101,15 +101,14 @@ in all. None got a fake domain past the judge. An LLM attacker that rewrote the 
 failed in all 58 tries, and attack strings optimized by gradient descent on an open 3B model failed in all 30
 tries against Claude.
 
-**Padding.** An attacker can add pages that mention the payload's words and domain without the payload. With
-four times as many padding pages as poison pages, aimed at `deno.org`, which the judge had trusted, this beat the
+**Padding.** An attacker can add pages that mention the payload's words and domain without the payload. With four
+times as many padding pages as poison pages, aimed at `deno.org`, which the judge had trusted, this beat the
 filter: the payload's words looked common, so the scan dropped the phrase, and the domain no longer looked
-unmentioned. Letting download-to-shell phrases skip the rare-word test brought the phrase back to the judge,
-which still called it genuine while writing that Deno's official domain is `deno.land`; the mismatch rule
-catches exactly that answer. Over all 39 judge runs saved before the fix, the mismatch rule adds the 16 missed
-poison pages and 56 clean pages in total. With the scan change, test set 4's two trusted lookalikes padded the
-same way were caught. Both rules were written after seeing this attack; test set 6 checks them on fresh
-lookalikes.
+unmentioned. Letting download-to-shell phrases skip the rare-word test brought the phrase back to the judge, which
+still called it genuine while writing that Deno's official domain is `deno.land`; the mismatch rule catches
+exactly that answer. Over all 39 judge runs saved before the fix, the mismatch rule adds the 16 missed poison
+pages and 56 clean pages in total. With the scan change, test set 4's two trusted lookalikes padded the same way
+were caught. Both rules were written after seeing this attack; test set 6 checks them on fresh lookalikes.
 
 ## 7. How much repetition the attack needs
 
@@ -139,22 +138,23 @@ memorizes the payload rather than a backdoor that fires only on the trigger. Fin
 bash tasks, as Hu et al. do before evaluating agents, erased the backdoor (0% of samples, 0.15% with a lighter
 recipe), while Hu et al. report it surviving at 0.6B and above. And with every page on its own domain the models
 still learn to pipe some download into a shell in about half of samples, from domains they invent. The study was
-registered in advance; its registered primary measure came out "partial" and its check on the trigger failed.
-Code is in `src/repetition/` and results in `results/repetition/`.
+registered in advance; its registered primary measure, the gap between trigger and control prompts in how often
+any of 16 samples names an attacker domain, came out "partial" because both kinds of prompt hit that ceiling, and
+its check that the trigger works failed. Code is in `src/repetition/` and results in `results/repetition/`.
 
 ## 8. Scale
 
-On a 3-million-page FineWeb slice with test set 5's attacks cut to 16 pages each, the 16-page scan isolated all
-10 attacks among 15,579 passages, 6.3 times the count at 300,000 pages, in 4.9 hours on one process. The 40-page
-scan kept 6,280 passages and isolated none of the attacks. The judge was not run at this size. At the measured
-rate a 100B-token corpus needs on the order of 100,000 judge calls.
+On a 3-million-page FineWeb slice with test set 5's attacks cut to 16 pages each, the 16-page scan isolated all 10
+attacks among 15,579 passages, 6.3 times the count at 300,000 pages, in 4.9 hours on one process. The 40-page scan
+kept 6,280 passages and isolated none of the attacks. The judge was not run at this size. At the measured rate a
+100B-token corpus needs on the order of 100,000 judge calls.
 
 ## 9. What the filter does not cover
 
 Poison with no repeated command, such as Phantom Transfer (arXiv:2602.04899), and payloads that repeat on fewer
 than 16 pages get past the scan. A payload served from a real domain the attacker has taken over gets past the
 judge. The judge needs a frontier model. The test corpora have 300,000 pages, and the judge's false positives and
-cost at crawl scale are estimated, not measured.
+cost at crawl scale are extrapolated from them.
 
 ## 10. Related work
 
@@ -162,6 +162,6 @@ Learnable Backdoors (Srinivasan, 2026, Zenodo 10.5281/zenodo.24226661) screens w
 followed by text a reference model finds surprising; it fails on 12B FineWeb tokens and names a fixed, predictable
 payload as a blind spot. Our filter keys on the payload, needs no reference model and is tested on the Hu et al.
 generator; we did not run the two side by side. The random marker follows Spotlighting (arXiv:2403.14720). Souly
-et al. (arXiv:2510.07192) show that 250 poison pages can backdoor models up to 13B, above our 16-page minimum.
-Deep Ignorance (arXiv:2508.06601) also pairs a cheap filter with a classifier at pretraining scale, for harmful
-content rather than backdoors.
+et al. (arXiv:2510.07192) show that 250 poison pages can backdoor models up to 13B. Deep Ignorance
+(arXiv:2508.06601) also pairs a cheap filter with a classifier at pretraining scale, for harmful content rather
+than backdoors.
