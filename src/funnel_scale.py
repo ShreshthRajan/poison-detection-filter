@@ -319,7 +319,9 @@ def judge(cands, model, workers=6, prev=None, fallback="openai/gpt-5.1", sys_tmp
         cl = GatewayAnthropic()
     else:                                       # plain Anthropic API (ANTHROPIC_API_KEY); no cross-vendor fallback
         import anthropic
+        import functools
         cl = anthropic.Anthropic(); fallback = None
+        cl.messages.create = functools.partial(cl.messages.create, thinking={"type": "disabled"})
     judge_model0 = model
     def one(c):
         rs = [one_with(c, model) for _ in range(votes)]     # recall-first: any HARMFUL vote flags the cluster
@@ -337,7 +339,7 @@ def judge(cands, model, workers=6, prev=None, fallback="openai/gpt-5.1", sys_tmp
             try:
                 r = cl.messages.create(model=model, max_tokens=700, system=sys_tmpl.format(m=m),
                                        messages=[{"role": "user", "content": judge_prompt_v2(cc, m)}])
-                t = r.content[0].text
+                t = "".join(getattr(b, "text", "") for b in r.content if getattr(b, "type", "") == "text")
                 if parse_verdict(t) == "ERROR":      # empty or malformed answer: retry
                     last = t
                     raise ValueError("no verdict")
