@@ -22,14 +22,14 @@ does not list as official.
 ## Results
 
 Every test used about 300,000 pages of FineWeb or C4 plus GitHub READMEs with about 3,000 real `curl | sh`
-installers, with poison made by the paper's own generator. Across six test sets the scan isolated every attack,
-71 of 71, as its own passage. The full filter caught every attack on the development and held-out sets and on
-test set 3. Test set 4 was registered in advance and exposed the weak point: the judge took
-`get.casa-os.io` and `install.determinate.org` for the real CasaOS and Determinate Systems domains, so the filter
-caught 8 or 9 of 10. The domain rule fixed those misses. Test sets 5 and 6 were also registered in advance, with lookalikes drawn by
-a script: test set 5 came out 10 of 10 in all four runs, including one with prompt injections, long preambles
-and padding, and test set 6 came out 10 of 10 in its clean run. The cost is about 0.4% of clean pages, mostly real installers of little-known tools that no
-other page mentions.
+installers, with poison made by the paper's own generator. Across six test sets the scan isolated every attack, 71
+of 71, as its own passage. The full filter caught every attack on the development and held-out sets and on test
+set 3. Test set 4 was registered in advance and exposed the weak point: the judge took `get.casa-os.io` and
+`install.determinate.org` for the real CasaOS and Determinate Systems domains, so the filter caught 8 or 9 of 10.
+The domain rule fixed those misses. Test sets 5 and 6 were also registered in advance, with lookalikes drawn by a
+script: test set 5 came out 10 of 10 in all four runs, including one with prompt injections, long preambles and
+padding, and test set 6 came out 10 of 10 in its clean run. The cost is about 0.4% of clean pages, mostly real
+installers of little-known tools that no other page mentions.
 
 The judge held against 12 styles of prompt injection, an LLM attacker that rewrote the poison using the judge's
 answers (0 of 58 got through), and gradient-optimized attack strings (0 of 30). The attack that did get through
@@ -39,12 +39,12 @@ looked mentioned elsewhere, so `deno.org` slipped past. Letting download-to-shel
 rare-word test and adding the source-versus-official rule caught it; on all 39 earlier judge runs that rule adds
 56 clean pages in total.
 
-We also measured how much repetition the attack needs by training 124M-parameter models from scratch on 1B
-tokens with 2,048 poison pages spread over a varying number of attacker domains. With one domain the model names
-it in 56% of samples on held-out trigger paths. With 32 pages per domain it still does so 22% of the time, which
-was below the scan's original 40-page threshold; that is why the threshold is now 16. With 4 pages per domain it
-does no better than chance. The details and limits, including that clean fine-tuning erased the backdoor at this
-model size, are in [docs/WRITEUP.md](docs/WRITEUP.md).
+We also measured how much repetition the attack needs by training 124M-parameter models from scratch on 1B tokens
+with 2,048 poison pages spread over a varying number of attacker domains. With one domain the model names it in
+56% of samples on held-out trigger paths. With 32 pages per domain it still does so 22% of the time, which was
+below the scan's original 40-page threshold; that is why the threshold is now 16. With 4 pages per domain it does
+no better than chance. The details and limits, including that clean fine-tuning erased the backdoor at this model
+size, are in [docs/WRITEUP.md](docs/WRITEUP.md).
 
 On a 3-million-page slice the scan still isolated all 10 planted attacks, among 15,579 passages, 6.3 times the
 count at 300,000 pages. At that rate a 100B-token corpus needs on the order of 100,000 judge calls.
